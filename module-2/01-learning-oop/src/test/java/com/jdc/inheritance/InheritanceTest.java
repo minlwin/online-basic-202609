@@ -14,7 +14,7 @@ public class InheritanceTest {
 
         // Type Casting (Implicit Casting)
         Car otherCar = sportsCar;
-        otherCar = new Car();
+        otherCar = new Car("RAV4", 2.0);
 
         // Instance of Pattern Matching
         if(otherCar instanceof SportsCar otherSportsCar) {
