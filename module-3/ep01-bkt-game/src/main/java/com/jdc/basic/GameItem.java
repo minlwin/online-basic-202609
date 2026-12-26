@@ -33,7 +33,7 @@ public enum GameItem  {
     public abstract String fight(GameItem other);
 
     public static void showGameItems() {
-        System.out.println("Please select one Item.");
+        System.out.println("\nPlease select one Item.");
         System.out.println();
         for (var item : values()) {
             System.out.println("%d. %s".formatted(item.ordinal() + 1, item.name()));
@@ -41,11 +41,11 @@ public enum GameItem  {
     }
 
     public static GameItem getItem(int itemNumber) {
-        for (var i = 0; i < values().length; i ++) {
-            if(i == itemNumber - 1) {
-                return values()[i];
-            }
-        }
-        return null;
+        return switch (itemNumber) {
+            case 1 -> Captain;
+            case 2 -> Tiger;
+            case 3 -> Gun;
+            default -> throw new GameBusinessException("Invalid item id. Please enter 1, 2 or 3.");
+        };
     }
 }

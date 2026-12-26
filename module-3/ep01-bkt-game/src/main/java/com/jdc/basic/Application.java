@@ -11,34 +11,73 @@ public class Application {
         // Show Welcome Message
         showTitle("Welcome to BKT Game");
 
-        do {
-            GameItem.showGameItems();
+        try {
+            do {
+                GameItem.showGameItems();
 
-            var userItem = getUserSelectedItem();
-            var userSelectedItem = GameItem.getItem(userItem);
-            System.out.println("You choose %s.".formatted(userSelectedItem));
+                GameItem userSelectedItem = null;
+                var tryCount = 0;
+                while(true) {
+                    try {
+                        var userItem = getUserSelectedItem();
+                        userSelectedItem = GameItem.getItem(userItem);
+                        break;
+                    } catch (GameBusinessException e) {
 
-            // get system selected item
-            var systemItem = ThreadLocalRandom.current().nextInt(1, 4);
-            var systemSelectedItem = GameItem.getItem(systemItem);
-            System.out.println("System choose %s.".formatted(systemSelectedItem));
+                        if(e.isFatalError()) {
+                            throw e;
+                        }
 
-            // show result
-            var result = userSelectedItem.fight(systemSelectedItem);
-            System.out.println(result);
+                        if(++ tryCount == 3) {
+                            throw new GameBusinessException("You exceed invalid input limit.", e, true);
+                        }
+                        System.out.println(e.getMessage());
+                    }
+                }
 
-            System.out.println();
+                System.out.println("You choose %s.".formatted(userSelectedItem));
 
-        } while (askUserToPlayAgain());
+                // get system selected item
+                var systemItem = ThreadLocalRandom.current().nextInt(1, 4);
+                var systemSelectedItem = GameItem.getItem(systemItem);
+                System.out.println("System choose %s.".formatted(systemSelectedItem));
 
-        // Show Final Message
-        showTitle("Thank you!");
+                // show result
+                var result = userSelectedItem.fight(systemSelectedItem);
+                System.out.println(result);
+
+                System.out.println();
+
+            } while (askUserToPlayAgain());
+        } catch (GameBusinessException e) {
+            System.out.println(e.getMessage());
+
+            if(null != e.getCause()) {
+                System.out.println("System got %s".formatted(e.getCause().getClass()));
+            }
+        } catch (Throwable e) {
+            e.printStackTrace();
+        } finally {
+            // Show Final Message
+            showTitle("Thank you!");
+        }
+
     }
 
     private static int getUserSelectedItem() {
-        var userItemInput = getUserInput("Select Item No. : ");
-        System.out.println();
-        return Integer.parseInt(userItemInput);
+        var tryCount = 0;
+        while (true) {
+            try {
+                var userItemInput = getUserInput("Select Item No. : ");
+                System.out.println();
+                return Integer.parseInt(userItemInput);
+            } catch (NumberFormatException e) {
+                if(++ tryCount == 3) {
+                    throw new GameBusinessException("You miss three time for invalid input.", e, true);
+                }
+                System.out.println("Please enter valid digit.");
+            }
+        }
     }
 
     private static boolean askUserToPlayAgain() {
